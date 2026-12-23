@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meridiano — Demo portfolio</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #ebeae6;
+        --surface: #ffffff;
+        --text: #1a1a1a;
+        --muted: #6d6d6d;
+        --border: rgba(0, 0, 0, 0.09);
+        --accent: #6e5f45;
+        --accent-2: #5c4d38;
+        --accent-soft: rgba(110, 95, 69, 0.1);
+        --up: #1a7f4b;
+        --down: #b42318;
+        --grid: rgba(0, 0, 0, 0.045);
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+      }
+      [data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #0f0f0e;
+        --surface: #1a1a18;
+        --text: #f4f4f2;
+        --muted: #a8a8a3;
+        --border: rgba(255, 255, 255, 0.09);
+        --accent: #c9baa0;
+        --accent-2: #b8a88c;
+        --accent-soft: rgba(201, 186, 160, 0.12);
+        --grid: rgba(255, 255, 255, 0.04);
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 100%;
+        -webkit-overflow-scrolling: touch;
+      }
+      body {
+        margin: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-size: 13px;
+        line-height: 1.45;
+        touch-action: pan-y;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      a {
+        color: inherit;
+      }
+      .app {
+        min-height: 100%;
+        background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size: 26px 26px;
+        padding-bottom: 88px;
+      }
+      .site-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+        position: sticky;
+        top: 0;
+        z-index: 30;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--accent-soft);
+        border: 1px solid var(--border);
+      }
+      .nav {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .nav button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        padding: 7px 11px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .nav button.active {
+        background: var(--accent-soft);
+        color: var(--text);
+        font-weight: 500;
+      }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .status-pill {
+        font-size: 11px;
+        color: var(--muted);
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      .btn {
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        padding: 7px 13px;
+        border-radius: 999px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn.primary {
+        background: var(--accent-2);
+        border-color: transparent;
+        color: #fff;
+      }
+      [data-theme='dark'] .btn.primary {
+        color: #141414;
+      }
+      .ticker-wrap {
+        overflow: hidden;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+      }
+      .ticker-track {
+        display: flex;
+        gap: 28px;
+        width: max-content;
+        padding: 8px 0;
+        animation: ticker 42s linear infinite;
+      }
+      .ticker-track span {
+        white-space: nowrap;
+        color: var(--muted);
+      }
+      .ticker-track b {
+        color: var(--text);
+      }
+      .up {
+        color: var(--up);
+      }
+      .down {
+        color: var(--down);
+      }
+      @keyframes ticker {
+        from {
+          transform: translateX(0);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        padding: 16px;
+        max-width: 1240px;
+        margin: 0 auto;
+      }
+      @media (min-width: 960px) {
+        .hero-grid {
+          grid-template-columns: 1.2fr 0.8fr;
+          align-items: start;
+        }
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 12px;
+      }
+      .tag::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+      .hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(1.45rem, 3.5vw, 2.05rem);
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        max-width: 22ch;
+      }
+      .hero p {
+        margin: 0;
+        color: var(--muted);
+        max-width: 46ch;
+      }
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .session-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      .session-head h2 {
+        margin: 0;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .session-badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--accent-soft);
+        color: var(--accent-2);
+      }
+      [data-theme='dark'] .session-badge {
+        color: var(--accent);
+      }
+      .search {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .session-card {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        align-items: center;
+      }
+      .session-card:last-child {
+        border-bottom: 0;
+      }
+      .session-card.active {
+        color: var(--accent-2);
+      }
+      [data-theme='dark'] .session-card.active {
+        color: var(--accent);
+      }
+      .session-card small {
+        display: block;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      .spark {
+        width: 64px;
+        height: 28px;
+        border-radius: 6px;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          var(--accent-soft)
+        );
+        border: 1px solid var(--border);
+      }
+      .terminal {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 16px 16px;
+        display: grid;
+        gap: 12px;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 1100px) {
+        .terminal {
+          grid-template-columns: 240px minmax(0, 1fr) 220px;
+        }
+      }
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .tab,
+      .chip {
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--muted);
+        padding: 5px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .tab.active,
+      .chip.active {
+        border-color: var(--accent);
+        color: var(--text);
+        background: var(--accent-soft);
+      }
+      .inst-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid var(--border);
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .inst-row.active {
+        color: var(--accent-2);
+        font-weight: 500;
+      }
+      .chart-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 10px;
+        align-items: center;
+      }
+      .chart-title {
+        margin: 0 0 6px;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+      .chart-sub {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .chart-box {
+        min-height: 260px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .chart-box svg {
+        width: 100%;
+        height: 260px;
+        display: block;
+      }
+      .broker-box {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        gap: 12px;
+      }
+      .section-title {
+        margin: 0 0 10px;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .news-list article {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .news-list article:last-child {
+        border-bottom: 0;
+      }
+      .news-list time {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .news-list h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .demo-note {
+        max-width: 1240px;
+        margin: 16px auto 0;
+        padding: 0 16px 8px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .ago-fab {
+        position: fixed;
+        right: 16px;
+        bottom: 16px;
+        z-index: 40;
+        border: 0;
+        background: var(--accent-2);
+        color: #fff;
+        padding: 11px 16px;
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      }
+      [data-theme='dark'] .ago-fab {
+        color: #111;
+      }
+      .ago-sheet {
+        position: fixed;
+        right: 16px;
+        bottom: 68px;
+        width: min(360px, calc(100vw - 32px));
+        max-height: min(420px, 55vh);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        z-index: 40;
+        display: none;
+        flex-direction: column;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+        overflow: hidden;
+      }
+      .ago-sheet.open {
+        display: flex;
+      }
+      .ago-head {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .ago-messages {
+        padding: 12px 14px;
+        overflow-y: auto;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .ago-bubble {
+        padding: 10px 12px;
+        border-radius: 12px;
+        max-width: 92%;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .ago-bubble.bot {
+        background: var(--accent-soft);
+        color: var(--muted);
+        align-self: flex-start;
+      }
+      .ago-bubble.user {
+        background: var(--accent-2);
+        color: #fff;
+        align-self: flex-end;
+      }
+      [data-theme='dark'] .ago-bubble.user {
+        color: #141414;
+      }
+      .ago-input-row {
+        display: flex;
+        gap: 8px;
+        padding: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .ago-input-row input {
+        flex: 1;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 10px;
+        background: var(--bg);
+        color: var(--text);
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        top: 72px;
+        transform: translateX(-50%) translateY(-140%);
+        background: var(--text);
+        color: var(--bg);
+        padding: 11px 16px;
+        border-radius: 12px;
+        font-size: 12px;
+        max-width: min(94vw, 440px);
+        text-align: center;
+        z-index: 50;
+        transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+        pointer-events: none;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app" data-theme="light">
+      <header class="site-header">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"></span>
+          <span>Meridiano</span>
+        </div>
+        <nav class="nav" id="mainNav">
+          <button type="button" class="active" data-nav="terminale">
+            Terminale
+          </button>
+          <button type="button" data-nav="mercati">Mercati</button>
+          <button type="button" data-nav="notizie">Notizie</button>
+          <button type="button" data-nav="metodo">Metodo</button>
+        </nav>
+        <div class="header-actions">
+          <span class="status-pill">Nessun broker collegato</span>
+          <button type="button" class="btn" id="themeToggle">Tema</button>
+          <button type="button" class="btn" data-blocked>Collega broker</button>
+          <button type="button" class="btn primary" data-blocked>Accedi</button>
+        </div>
+      </header>
+
+      <div class="ticker-wrap" aria-hidden="true">
+        <div class="ticker-track" id="tickerTrack"></div>
+      </div>
+
+      <section class="hero-grid" id="heroSection">
+        <div class="panel hero">
+          <div class="tag">Quotazioni simulate · uso didattico</div>
+          <h1 id="heroTitle">
+            Terminale di analisi per chi opera con metodo.
+          </h1>
+          <p id="heroBody">
+            Forex, metalli, indici e Nasdaq. Zone di liquidità, supporti e
+            resistenze sul grafico; collegamento in sola lettura al tuo broker
+            nella versione live.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" id="scrollTerminal">
+              Apri il terminale
+            </button>
+            <button type="button" class="btn" data-blocked>
+              Apri conto demo
+            </button>
+          </div>
+        </div>
+        <aside class="panel">
+          <div class="session-head">
+            <h2>Sessione</h2>
+            <span class="session-badge">Simulata</span>
+          </div>
+          <input
+            type="search"
+            class="search"
+            id="sessionSearch"
+            placeholder="Cerca strumento..."
+            aria-label="Cerca strumento nella sessione"
+          />
+          <div id="sessionList"></div>
+        </aside>
+      </section>
+
+      <section class="terminal" id="terminalSection">
+        <aside class="panel" id="instrumentsPanel">
+          <h2 class="section-title">Strumenti</h2>
+          <div id="assetTabs" class="tabs"></div>
+          <input
+            type="search"
+            class="search"
+            id="instrumentSearch"
+            placeholder="Cerca ticker, nome..."
+            aria-label="Cerca strumenti"
+          />
+          <div id="instrumentList"></div>
+        </aside>
+
+        <div class="panel">
+          <p class="chart-title" id="chartSymbol">EUR/USD</p>
+          <p class="chart-sub" id="chartMeta">
+            1,08528 <span class="up">+0,33%</span> dalla sessione · candele simulate
+          </p>
+          <div class="chart-toolbar" id="timeframes"></div>
+          <p class="chart-toolbar" id="indicators" style="margin-top: 0"></p>
+          <div class="chart-box" id="chart" aria-label="Grafico simulato"></div>
+        </div>
+
+        <aside class="panel">
+          <div class="broker-box">
+            <p>
+              Per operare crea un conto demo o collega il tuo broker nella
+              versione live.
+            </p>
+            <button type="button" class="btn" data-blocked>Conto demo</button>
+            <button type="button" class="btn primary" data-blocked>
+              Collega broker
+            </button>
+            <button type="button" class="btn" data-blocked>
+              Piani e abbonamenti
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <section
+        class="hero-grid"
+        id="newsSection"
+        style="padding-top: 0"
+      >
+        <div class="panel" style="grid-column: 1 / -1">
+          <h2 class="section-title">Notizie (mock RSS)</h2>
+          <p style="margin: 0 0 12px; color: var(--muted); font-size: 12px">
+            Headline simulate per la demo — nessun feed RSS live nella versione
+            portfolio.
+          </p>
+          <div class="news-list" id="newsList"></div>
+          <button type="button" class="btn" style="margin-top: 12px" data-blocked>
+            Apri feed RSS completo
+          </button>
+        </div>
+      </section>
+
+      <section class="hero-grid" id="metodoSection" style="padding-top: 0">
+        <div class="panel" style="grid-column: 1 / -1">
+          <h2 class="section-title">Metodo operativo</h2>
+          <p style="margin: 0; color: var(--muted); max-width: 62ch">
+            Checklist didattica: contesto di mercato, livelli di liquidità,
+            conferma sul timeframe operativo, gestione del rischio. Sezione
+            statica nella demo; contenuti avanzati nella piattaforma live.
+          </p>
+        </div>
+      </section>
+
+      <p class="demo-note">
+        Demo portfolio genca.dev — nessuna chiamata API esterna, dati e feed
+        simulati.
+      </p>
+    </div>
+
+    <button type="button" class="ago-fab" id="agoFab">Chiedi ad Ago</button>
+    <section class="ago-sheet" id="agoSheet" aria-label="Chat Ago mock">
+      <div class="ago-head">Ago · assistente (simulato)</div>
+      <div class="ago-messages" id="agoMessages"></div>
+      <form class="ago-input-row" id="agoForm">
+        <input
+          type="text"
+          id="agoInput"
+          placeholder="Chiedi su timeframe, liquidità, news..."
+          autocomplete="off"
+        />
+        <button type="submit" class="btn primary">Invia</button>
+      </form>
+    </section>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <script>
+      ;(function () {
+        var BLOCK_MSG =
+          'Funzione disabilitata nella demo del portfolio — disponibile nella versione live.'
+
+        var assets = {
+          forex: [
+            { id: 'EUR/USD', name: 'Euro / US Dollar', px: '1,08528', chg: '+0,33%', up: true },
+            { id: 'GBP/USD', name: 'British Pound / US Dollar', px: '1,2667', chg: '-0,08%', up: false },
+            { id: 'USD/JPY', name: 'US Dollar / Japanese Yen', px: '149,12', chg: '+0,12%', up: true },
+          ],
+          metalli: [
+            { id: 'XAU/USD', name: 'Gold / US Dollar', px: '4.342,93', chg: '+1,62%', up: true },
+            { id: 'XAG/USD', name: 'Silver / US Dollar', px: '31,42', chg: '+0,84%', up: true },
+          ],
+          indici: [
+            { id: 'US500', name: 'S&P 500', px: '5.892,40', chg: '+0,35%', up: true },
+            { id: 'US100', name: 'Nasdaq 100', px: '21.204,10', chg: '-0,12%', up: false },
+          ],
+          nasdaq: [
+            { id: 'NVDA', name: 'NVIDIA Corp.', px: '892,40', chg: '+2,14%', up: true },
+            { id: 'AAPL', name: 'Apple Inc.', px: '198,20', chg: '+0,45%', up: true },
+          ],
+        }
+
+        var categories = [
+          { id: 'forex', label: 'Forex (100)' },
+          { id: 'indici', label: 'Indici (100)' },
+          { id: 'metalli', label: 'Metalli (100)' },
+          { id: 'nasdaq', label: 'NASDAQ 100 (100)' },
+        ]
+
+        var timeframes = ['M1', 'M5', 'M15', 'H1', 'H4', 'D1', 'W1']
+        var indicators = [
+          { id: 'sma', label: 'SMA 20' },
+          { id: 'ema', label: 'EMA 50' },
+          { id: 'liq', label: 'Liquidità S/R' },
+        ]
+
+        var news = [
+          { time: '14:02', title: 'BCE: mercati valutari in attesa dei dati inflazione UE' },
+          { time: '13:40', title: 'Wall Street apre mista, focus su big tech e yield Treasury' },
+          { time: '12:55', title: 'Oro sopra i 4.300$: domanda rifugio in scenari macro' },
+          { time: '12:10', title: 'Forex: dollaro stabile in avvio di sessione USA' },
+        ]
+
+        var state = {
+          cat: 'forex',
+          symbol: assets.forex[0],
+          tf: 'M5',
+          ind: { sma: true, ema: true, liq: true },
+          theme: 'light',
+          sessionQ: '',
+          instQ: '',
+        }
+
+        var app = document.getElementById('app')
+        var toastEl = document.getElementById('toast')
+        var toastTimer
+
+        function applyTheme(theme) {
+          state.theme = theme === 'dark' ? 'dark' : 'light'
+          app.setAttribute('data-theme', state.theme)
+        }
+
+        function readTheme() {
+          var q = new URLSearchParams(location.search).get('theme')
+          if (q) applyTheme(q)
+        }
+
+        window.addEventListener('message', function (ev) {
+          if (ev.data && ev.data.type === 'genca-theme') applyTheme(ev.data.theme)
+        })
+
+        function showToast(msg) {
+          toastEl.textContent = msg
+          toastEl.classList.add('show')
+          clearTimeout(toastTimer)
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove('show')
+          }, 3400)
+        }
+
+        document.querySelectorAll('[data-blocked]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault()
+            showToast(BLOCK_MSG)
+          })
+        })
+
+        function allItems() {
+          var list = []
+          categories.forEach(function (c) {
+            assets[c.id].forEach(function (a) {
+              list.push({ cat: c.id, item: a })
+            })
+          })
+          return list
+        }
+
+        function renderTicker() {
+          var chunks = []
+          allItems().forEach(function (row) {
+            var a = row.item
+            chunks.push(
+              '<span><b>' +
+                a.id +
+                '</b> ' +
+                a.px +
+                ' <span class="' +
+                (a.up ? 'up' : 'down') +
+                '">' +
+                a.chg +
+                '</span></span>',
+            )
+          })
+          var html = chunks.concat(chunks).join('')
+          document.getElementById('tickerTrack').innerHTML = html
+        }
+
+        function filterItems(q) {
+          q = (q || '').toLowerCase()
+          return allItems().filter(function (row) {
+            if (!q) return true
+            return (
+              row.item.id.toLowerCase().indexOf(q) >= 0 ||
+              row.item.name.toLowerCase().indexOf(q) >= 0
+            )
+          })
+        }
+
+        function renderSession() {
+          var wrap = document.getElementById('sessionList')
+          var items = filterItems(state.sessionQ).slice(0, 6)
+          wrap.innerHTML = items
+            .map(function (row) {
+              var a = row.item
+              var active = a.id === state.symbol.id ? ' active' : ''
+              return (
+                '<div class="session-card' +
+                active +
+                '" data-cat="' +
+                row.cat +
+                '" data-id="' +
+                a.id +
+                '"><div><strong>' +
+                a.id +
+                '</strong><small>' +
+                a.name +
+                '</small></div><div style="text-align:right"><div class="spark"></div><span class="' +
+                (a.up ? 'up' : 'down') +
+                '">' +
+                a.chg +
+                '</span></div></div>'
+              )
+            })
+            .join('')
+
+          wrap.querySelectorAll('.session-card').forEach(function (el) {
+            el.addEventListener('click', function () {
+              selectSymbol(el.getAttribute('data-cat'), el.getAttribute('data-id'))
+            })
+          })
+        }
+
+        function selectSymbol(cat, id) {
+          var found = assets[cat].find(function (a) {
+            return a.id === id
+          })
+          if (!found) return
+          state.cat = cat
+          state.symbol = found
+          renderAll()
+        }
+
+        function renderTabs() {
+          var tabs = document.getElementById('assetTabs')
+          tabs.innerHTML = categories
+            .map(function (c) {
+              return (
+                '<button type="button" class="tab' +
+                (state.cat === c.id ? ' active' : '') +
+                '" data-cat="' +
+                c.id +
+                '">' +
+                c.label +
+                '</button>'
+              )
+            })
+            .join('')
+          tabs.querySelectorAll('[data-cat]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.cat = btn.getAttribute('data-cat')
+              state.symbol = assets[state.cat][0]
+              state.instQ = ''
+              document.getElementById('instrumentSearch').value = ''
+              renderAll()
+            })
+          })
+        }
+
+        function renderInstruments() {
+          var q = state.instQ.toLowerCase()
+          var rows = assets[state.cat].filter(function (a) {
+            if (!q) return true
+            return (
+              a.id.toLowerCase().indexOf(q) >= 0 ||
+              a.name.toLowerCase().indexOf(q) >= 0
+            )
+          })
+          var wrap = document.getElementById('instrumentList')
+          wrap.innerHTML = rows
+            .map(function (a) {
+              return (
+                '<div class="inst-row' +
+                (a.id === state.symbol.id ? ' active' : '') +
+                '" data-id="' +
+                a.id +
+                '"><span>' +
+                a.id +
+                '</span><span class="' +
+                (a.up ? 'up' : 'down') +
+                '">' +
+                a.chg +
+                '</span></div>'
+              )
+            })
+            .join('')
+          wrap.querySelectorAll('.inst-row').forEach(function (row) {
+            row.addEventListener('click', function () {
+              selectSymbol(state.cat, row.getAttribute('data-id'))
+            })
+          })
+        }
+
+        function renderTf() {
+          var wrap = document.getElementById('timeframes')
+          wrap.innerHTML = timeframes
+            .map(function (tf) {
+              return (
+                '<button type="button" class="chip' +
+                (state.tf === tf ? ' active' : '') +
+                '" data-tf="' +
+                tf +
+                '">' +
+                tf +
+                '</button>'
+              )
+            })
+            .join('')
+          wrap.querySelectorAll('[data-tf]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              state.tf = btn.getAttribute('data-tf')
+              renderTf()
+              renderChart()
+            })
+          })
+
+          var indWrap = document.getElementById('indicators')
+          indWrap.innerHTML = indicators
+            .map(function (ind) {
+              return (
+                '<button type="button" class="chip' +
+                (state.ind[ind.id] ? ' active' : '') +
+                '" data-ind="' +
+                ind.id +
+                '">' +
+                ind.label +
+                '</button>'
+              )
+            })
+            .join('')
+          indWrap.querySelectorAll('[data-ind]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              var k = btn.getAttribute('data-ind')
+              state.ind[k] = !state.ind[k]
+              renderTf()
+              renderChart()
+            })
+          })
+        }
+
+        function renderChart() {
+          var s = state.symbol
+          document.getElementById('chartSymbol').textContent = s.id
+          document.getElementById('chartMeta').innerHTML =
+            s.px +
+            ' <span class="' +
+            (s.up ? 'up' : 'down') +
+            '">' +
+            s.chg +
+            '</span> dalla sessione · ' +
+            state.tf +
+            ' · candele simulate'
+
+          var seed = s.id.length + state.tf.charCodeAt(0)
+          var candles = ''
+          var x = 12
+          var open = 90
+          for (var i = 0; i < 18; i++) {
+            var h = open - 14 + ((seed + i * 7) % 20)
+            var l = open + 6 + ((seed + i * 3) % 12)
+            var c = h + ((i % 2 ? 10 : -8) + ((seed + i) % 6))
+            var color = c < open ? 'var(--down)' : 'var(--up)'
+            candles +=
+              '<rect x="' +
+              x +
+              '" y="' +
+              Math.min(h, c) +
+              '" width="9" height="' +
+              Math.max(6, Math.abs(c - h)) +
+              '" fill="' +
+              color +
+              '" opacity="0.85" rx="1"/>'
+            candles +=
+              '<line x1="' +
+              (x + 4) +
+              '" y1="' +
+              l +
+              '" x2="' +
+              (x + 4) +
+              '" y2="' +
+              h +
+              '" stroke="' +
+              color +
+              '"/>'
+            x += 16
+            open = c
+          }
+
+          var overlays = ''
+          if (state.ind.liq) {
+            overlays +=
+              '<line x1="0" y1="46" x2="320" y2="46" stroke="var(--accent)" stroke-dasharray="5 4"/><text x="8" y="40" fill="var(--accent)" font-size="10">Liquidità sopra</text>'
+          }
+          if (state.ind.sma) {
+            overlays +=
+              '<polyline fill="none" stroke="#3b82f6" stroke-width="1.5" points="0,110 40,100 80,96 120,92 160,98 200,90 240,88 280,84 320,80"/>'
+          }
+          if (state.ind.ema) {
+            overlays +=
+              '<polyline fill="none" stroke="#a855f7" stroke-width="1.5" points="0,120 40,112 80,108 120,100 160,102 200,96 240,92 280,88 320,86"/>'
+          }
+
+          document.getElementById('chart').innerHTML =
+            '<svg viewBox="0 0 320 260" preserveAspectRatio="none">' +
+            overlays +
+            candles +
+            '</svg>'
+        }
+
+        function renderNews() {
+          document.getElementById('newsList').innerHTML = news
+            .map(function (n) {
+              return (
+                '<article><time>' +
+                n.time +
+                '</time><h3>' +
+                n.title +
+                '</h3></article>'
+              )
+            })
+            .join('')
+        }
+
+        document.getElementById('sessionSearch').addEventListener('input', function (e) {
+          state.sessionQ = e.target.value
+          renderSession()
+        })
+        document.getElementById('instrumentSearch').addEventListener('input', function (e) {
+          state.instQ = e.target.value
+          renderInstruments()
+        })
+
+        document.getElementById('scrollTerminal').addEventListener('click', function () {
+          document.getElementById('terminalSection').scrollIntoView({ behavior: 'smooth' })
+        })
+
+        document.getElementById('mainNav').addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-nav]')
+          if (!btn) return
+          document.querySelectorAll('#mainNav button').forEach(function (b) {
+            b.classList.remove('active')
+          })
+          btn.classList.add('active')
+          var key = btn.getAttribute('data-nav')
+          var target =
+            key === 'notizie'
+              ? 'newsSection'
+              : key === 'metodo'
+                ? 'metodoSection'
+                : key === 'mercati'
+                  ? 'terminalSection'
+                  : 'heroSection'
+          document.getElementById(target).scrollIntoView({ behavior: 'smooth' })
+        })
+
+        var agoOpen = false
+        var agoMsgs = [
+          {
+            role: 'bot',
+            text: 'Ciao, sono Ago in modalità demo. Posso spiegare timeframe, liquidità e news con risposte simulate — nessuna API Gemini nella versione portfolio.',
+          },
+        ]
+
+        function renderAgo() {
+          document.getElementById('agoMessages').innerHTML = agoMsgs
+            .map(function (m) {
+              return (
+                '<div class="ago-bubble ' +
+                m.role +
+                '">' +
+                m.text +
+                '</div>'
+              )
+            })
+            .join('')
+          var box = document.getElementById('agoMessages')
+          box.scrollTop = box.scrollHeight
+        }
+
+        document.getElementById('agoFab').addEventListener('click', function () {
+          agoOpen = !agoOpen
+          document.getElementById('agoSheet').classList.toggle('open', agoOpen)
+        })
+
+        document.getElementById('agoForm').addEventListener('submit', function (e) {
+          e.preventDefault()
+          var input = document.getElementById('agoInput')
+          var text = (input.value || '').trim()
+          if (!text) return
+          agoMsgs.push({ role: 'user', text: text })
+          var reply =
+            'Risposta simulata: nella versione live Ago usa Gemini API con contesto di mercato. Qui mostro solo il flusso UI.'
+          if (/timeframe|tf|m5|h1/i.test(text)) {
+            reply =
+              'Ogni timeframe aggiorna il grafico mock e mantiene gli indicatori attivi (SMA, EMA, liquidità).'
+          } else if (/liquid|s\/r|livelli/i.test(text)) {
+            reply =
+              'Le linee tratteggiate rappresentano zone di liquidità simulate sopra/sotto il prezzo.'
+          } else if (/news|rss|notizie/i.test(text)) {
+            reply =
+              'Il pannello notizie usa headline mock. Il feed RSS reale è disabilitato in questa demo.'
+          } else if (/login|abbon|stripe|broker|api/i.test(text)) {
+            reply = BLOCK_MSG
+          }
+          agoMsgs.push({ role: 'bot', text: reply })
+          input.value = ''
+          renderAgo()
+        })
+
+        document.getElementById('themeToggle').addEventListener('click', function () {
+          applyTheme(state.theme === 'dark' ? 'light' : 'dark')
+        })
+
+        function renderAll() {
+          renderTabs()
+          renderInstruments()
+          renderSession()
+          renderTf()
+          renderChart()
+          renderTicker()
+          renderNews()
+          renderAgo()
+        }
+
+        readTheme()
+        renderAll()
+      })()
+    </script>
+  </body>
+</html>
