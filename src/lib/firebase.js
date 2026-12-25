@@ -10,8 +10,13 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-const app = initializeApp(firebaseConfig)
-const db = getFirestore(app)
+const isFirebaseConfigured = Object.values(firebaseConfig).every(
+  (value) => typeof value === 'string' && value.trim() !== '',
+)
+
+const db = isFirebaseConfigured
+  ? getFirestore(initializeApp(firebaseConfig))
+  : null
 
 /**
  * @param {{
@@ -21,6 +26,8 @@ const db = getFirestore(app)
  * }} payload
  */
 export async function saveCookieConsentToDB(payload) {
+  if (!db) return
+
   try {
     await addDoc(collection(db, 'cookieConsents'), {
       consentId: payload.consentId,
