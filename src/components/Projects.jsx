@@ -45,6 +45,11 @@ export function Projects() {
           ))}
         </div>
 
+        {filtered.length === 0 ? (
+          <p className="mt-10 rounded-2xl border border-zinc-200/80 bg-white/70 px-5 py-8 text-center text-sm text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
+            Nessun progetto in questa categoria al momento.
+          </p>
+        ) : (
         <ul className="mt-10 grid gap-6 sm:grid-cols-2">
           {filtered.map((project) => {
             const isPublished = project.status === 'published'
@@ -66,6 +71,7 @@ export function Projects() {
             )
           })}
         </ul>
+        )}
       </div>
 
       {selected && (

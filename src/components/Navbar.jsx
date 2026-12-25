@@ -54,7 +54,7 @@ export function Navbar() {
           }`}
         >
           <a
-            href="#"
+            href="#top"
             className={`shrink-0 font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 ${
               dock
                 ? 'flex min-h-10 max-w-[4.5rem] items-center truncate px-1 text-sm sm:max-w-none sm:px-2 sm:text-base'

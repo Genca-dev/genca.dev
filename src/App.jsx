@@ -13,7 +13,7 @@ export default function App() {
     <div className="relative isolate min-h-screen text-zinc-900 dark:text-zinc-100">
       <PageBackground />
       <Navbar />
-      <main className="relative z-10">
+      <main className="relative pb-8">
         <Hero />
         <SectionDivider />
         <Projects />

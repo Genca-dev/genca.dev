@@ -10,7 +10,7 @@ const focusItems = [
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[92vh] flex-col items-center justify-center px-6 pt-28 pb-16 text-center">
+    <section id="top" className="relative flex min-h-[92vh] flex-col items-center justify-center px-6 pt-28 pb-16 text-center">
       <p className="mb-4 text-sm font-medium tracking-wide text-zinc-500 uppercase dark:text-zinc-400">
         Web Developer & Digital Builder
       </p>

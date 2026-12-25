@@ -136,7 +136,7 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
               <Lock className="h-4 w-4" />
               Demo privata
             </span>
-          ) : (
+          ) : project.siteUrl ? (
             <a
               href={project.siteUrl}
               target="_blank"
@@ -146,7 +146,7 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
               Visita sito
               <ExternalLink className="h-4 w-4" />
             </a>
-          )}
+          ) : null}
         </div>
       </div>
 
