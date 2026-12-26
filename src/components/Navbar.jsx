@@ -171,29 +171,48 @@ export function Navbar() {
           </div>
 
           <LanguageSwitch dock tabIndex={dock ? 0 : -1} />
-          <ThemeToggle
-            theme={theme}
-            onToggle={toggleTheme}
-            dock
-            tabIndex={dock ? 0 : -1}
-            t={t}
-          />
         </nav>
       </header>
+
+      <div
+        className={`fixed top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-[55] ${motionClass} ${
+          dock
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none -translate-y-2 opacity-0'
+        }`}
+        aria-hidden={!dock}
+      >
+        <ThemeToggle
+          theme={theme}
+          onToggle={toggleTheme}
+          floating
+          tabIndex={dock ? 0 : -1}
+          t={t}
+        />
+      </div>
     </>
   )
 }
 
-function ThemeToggle({ theme, onToggle, dock = false, tabIndex = 0, t }) {
+function ThemeToggle({
+  theme,
+  onToggle,
+  dock = false,
+  floating = false,
+  tabIndex = 0,
+  t,
+}) {
   return (
     <button
       type="button"
       onClick={onToggle}
       tabIndex={tabIndex}
       className={`focus-ring flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center border text-zinc-700 transition-colors hover:bg-white dark:text-zinc-200 dark:hover:bg-zinc-800 ${
-        dock
-          ? 'rounded-full border-zinc-200/80 bg-white/50 dark:border-white/15 dark:bg-white/5'
-          : 'rounded-xl border-zinc-200/80 bg-white/60 dark:border-zinc-600 dark:bg-zinc-800/60'
+        floating
+          ? 'rounded-full border-zinc-200/90 bg-white/90 shadow-lg shadow-black/10 backdrop-blur-2xl dark:border-white/20 dark:bg-[#111115]/90 dark:shadow-black/40'
+          : dock
+            ? 'rounded-full border-zinc-200/80 bg-white/50 dark:border-white/15 dark:bg-white/5'
+            : 'rounded-xl border-zinc-200/80 bg-white/60 dark:border-zinc-600 dark:bg-zinc-800/60'
       }`}
       aria-pressed={theme === 'dark'}
       aria-label={theme === 'dark' ? t.nav.themeToLight : t.nav.themeToDark}
