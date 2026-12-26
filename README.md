@@ -2,7 +2,7 @@
 
 Portfolio personale di Gabriel Genca, web developer e digital builder. Presenta progetti, stack e contatti in un’interfaccia minimale, pensata per clienti e collaborazioni.
 
-Sito: [https://genca.dev](https://genca.dev)  
+Sito: [genca-dev.vercel.app](genca-dev.vercel.app)
 Repository: [https://github.com/Genca-dev/genca.dev](https://github.com/Genca-dev/genca.dev)
 
 ## Stack tecnologico
