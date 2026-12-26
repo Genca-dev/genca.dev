@@ -1,4 +1,5 @@
-import { saveCookieConsentToDB } from './firebase'
+import { isValidCookieConsentPayload, saveCookieConsentToDB } from './firebase'
+import { COOKIE_CONSENT_UPDATED_EVENT } from './legalEvents'
 
 export const COOKIE_CONSENT_STORAGE_KEY = 'genca-cookie-consent'
 export const COOKIE_CONSENT_ID_KEY = 'genca-cookie-consent-id'
@@ -59,12 +60,20 @@ export function persistCookieConsent(prefs) {
   )
 
   const consentId = getOrCreateConsentId()
-
-  void saveCookieConsentToDB({
+  const payload = {
     consentId,
     categories,
     policyVersion: COOKIE_POLICY_VERSION,
-  })
+  }
+
+  window.dispatchEvent(new Event(COOKIE_CONSENT_UPDATED_EVENT))
+
+  if (!isValidCookieConsentPayload(payload)) {
+    console.error('[cookieConsent] Invalid consent payload, skip Firestore write')
+    return
+  }
+
+  void saveCookieConsentToDB(payload)
 }
 
 export const cookieConsentPresets = {

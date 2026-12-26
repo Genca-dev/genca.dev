@@ -1,4 +1,5 @@
 import { Maximize2, MonitorPlay } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
 
 export function ProjectModalPreview({
   project,
@@ -6,16 +7,17 @@ export function ProjectModalPreview({
   onOpenDemo,
   onOpenLightbox,
 }) {
+  const { t } = useLanguage()
   const demo = project.interactiveDemo
   const badgeLabel =
-    demo?.badgeLabel ?? 'Apri demo HTML interattiva'
+    demo?.badgeLabel ?? t.modal.demoInteractive
 
   if (demo) {
     return (
       <button
         type="button"
         onClick={onOpenDemo}
-        className="group/preview relative overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-50 text-left dark:border-neutral-700 dark:bg-neutral-950/50"
+        className="focus-ring group/preview relative overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-50 text-left dark:border-neutral-700 dark:bg-neutral-950/50"
         aria-label={badgeLabel}
       >
         <img
@@ -43,8 +45,8 @@ export function ProjectModalPreview({
     <button
       type="button"
       onClick={() => onOpenLightbox?.({ src: shot.src, alt: shot.alt })}
-      className="group/shot relative overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-50 text-left dark:border-neutral-700 dark:bg-neutral-950/50"
-      aria-label="Apri screenshot a schermo intero"
+      className="focus-ring group/shot relative overflow-hidden rounded-xl border border-neutral-200/80 bg-neutral-50 text-left dark:border-neutral-700 dark:bg-neutral-950/50"
+      aria-label={t.modal.openScreenshot}
     >
       <img
         src={shot.src}

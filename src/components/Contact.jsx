@@ -1,6 +1,31 @@
 import { Check, Copy, Mail } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
+import { Reveal } from './Reveal'
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '../data/contact'
+
+async function copyText(text) {
+  const field = document.createElement('textarea')
+  field.value = text
+  field.setAttribute('readonly', '')
+  field.style.position = 'fixed'
+  field.style.left = '-9999px'
+  document.body.appendChild(field)
+  field.select()
+  const copiedWithFallback = document.execCommand('copy')
+  document.body.removeChild(field)
+  if (copiedWithFallback) return true
+
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return true
+    }
+  } catch {
+    return false
+  }
+  return false
+}
 
 function GitHubIcon({ className }) {
   return (
@@ -11,33 +36,35 @@ function GitHubIcon({ className }) {
 }
 
 export function Contact() {
+  const { t } = useLanguage()
   const [copied, setCopied] = useState(false)
 
+  useEffect(() => {
+    if (!copied) return undefined
+    const timer = window.setTimeout(() => setCopied(false), 2000)
+    return () => window.clearTimeout(timer)
+  }, [copied])
+
   const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(CONTACT_EMAIL)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
+    const ok = await copyText(CONTACT_EMAIL)
+    setCopied(ok)
   }
 
   return (
     <section id="contatti" className="scroll-mt-28 px-6 py-20">
-      <div className="mx-auto max-w-5xl">
+      <Reveal className="mx-auto max-w-5xl">
         <div className="surface-card rounded-3xl p-8 text-center md:p-12">
           <h2 className="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-white">
-            Contatti
+            {t.contact.title}
           </h2>
           <p className="mx-auto mt-3 max-w-md text-neutral-600 dark:text-neutral-400">
-            Hai un progetto in mente? Scrivimi — rispondo di solito entro 24 ore.
+            {t.contact.subtitle}
           </p>
           <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <div className="surface-muted inline-flex items-center gap-3 rounded-full px-5 py-3 text-sm font-medium text-zinc-900 transition hover:bg-white dark:text-zinc-100 dark:hover:bg-white/[0.08]">
               <a
                 href={`mailto:${CONTACT_EMAIL}`}
-                className="inline-flex items-center gap-3"
+                className="focus-ring inline-flex items-center gap-3 rounded-full"
               >
                 <Mail className="h-4 w-4 text-neutral-500" />
                 {CONTACT_EMAIL}
@@ -45,30 +72,40 @@ export function Contact() {
               <button
                 type="button"
                 onClick={copyEmail}
-                className="flex shrink-0 items-center justify-center text-neutral-400"
-                aria-label={copied ? 'Email copiata' : 'Copia indirizzo email'}
+                className="focus-ring inline-flex min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-1.5 text-neutral-500 dark:text-neutral-400"
+                aria-label={copied ? t.contact.emailCopied : t.contact.copyEmail}
               >
                 {copied ? (
-                  <Check className="h-4 w-4 text-emerald-600" />
+                  <>
+                    <Check className="h-4 w-4 text-emerald-600" />
+                    <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                      {t.contact.copied}
+                    </span>
+                  </>
                 ) : (
                   <Copy className="h-4 w-4" />
                 )}
               </button>
             </div>
+            <p className="sr-only" aria-live="polite">
+              {copied ? t.contact.copied : ''}
+            </p>
           </div>
-          <div className="mt-8 flex justify-center" aria-label="GitHub">
+          <div className="mt-8 flex justify-center">
             <a
               href={SOCIAL_LINKS.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-200/80 text-neutral-600 transition hover:border-neutral-300 hover:text-neutral-900 dark:border-neutral-700 dark:text-neutral-400 dark:hover:border-neutral-600 dark:hover:text-white"
-              aria-label="GitHub"
+              title={t.contact.github}
+              aria-label={t.contact.github}
+              className="focus-ring surface-muted inline-flex items-center gap-2.5 rounded-full px-5 py-3 text-sm font-medium text-zinc-900 transition hover:bg-white hover:text-zinc-950 dark:text-zinc-100 dark:hover:bg-white/[0.08] dark:hover:text-white"
             >
-              <GitHubIcon className="h-5 w-5" />
+              <GitHubIcon className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
+              GitHub
             </a>
           </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   )
 }

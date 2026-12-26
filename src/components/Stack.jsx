@@ -1,46 +1,31 @@
 import { Calendar, LayoutGrid, Palette, Server } from 'lucide-react'
+import { useLanguage } from '../context/LanguageContext'
+import { Reveal } from './Reveal'
 
 const bentoGroups = [
-  {
-    id: 'frontend',
-    title: 'Frontend',
-    icon: LayoutGrid,
-    items: ['React', 'HTML/CSS', 'JavaScript', 'Tailwind CSS'],
-  },
-  {
-    id: 'backend',
-    title: 'Backend & DB',
-    icon: Server,
-    items: ['Node.js', 'Python', 'Firebase', 'Stripe', 'Gemini API'],
-  },
-  {
-    id: 'design',
-    title: 'Design & UI',
-    icon: Palette,
-    items: ['UI minimale', 'Design system', 'Prototipi', 'Glass / depth'],
-  },
-  {
-    id: 'availability',
-    title: 'Disponibilità',
-    icon: Calendar,
-    items: ['Progetti su misura', 'Remote · EU', 'Risposta entro 24h'],
-  },
+  { id: 'frontend', icon: LayoutGrid },
+  { id: 'backend', icon: Server },
+  { id: 'design', icon: Palette },
+  { id: 'availability', icon: Calendar },
 ]
 
 export function Stack() {
+  const { t } = useLanguage()
+
   return (
     <section id="stack" className="scroll-mt-28 px-6 py-20">
-      <div className="mx-auto max-w-5xl">
+      <Reveal className="mx-auto max-w-5xl">
         <h2 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Stack & Competenze
+          {t.stack.title}
         </h2>
         <p className="mt-2 text-zinc-600 dark:text-zinc-400">
-          Strumenti, stack e aree in cui lavoro — organizzati in blocchi chiari.
+          {t.stack.subtitle}
         </p>
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {bentoGroups.map((group) => {
             const Icon = group.icon
+            const copy = t.stack.groups[group.id]
             return (
               <li
                 key={group.id}
@@ -51,11 +36,11 @@ export function Stack() {
                     <Icon className="h-5 w-5 text-zinc-600 dark:text-zinc-300" />
                   </span>
                   <h3 className="font-semibold text-zinc-900 dark:text-zinc-100">
-                    {group.title}
+                    {copy.title}
                   </h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {group.items.map((name) => (
+                  {copy.items.map((name) => (
                     <span key={name} className="surface-pill">
                       {name}
                     </span>
@@ -65,7 +50,7 @@ export function Stack() {
             )
           })}
         </ul>
-      </div>
+      </Reveal>
     </section>
   )
 }
