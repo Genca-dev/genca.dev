@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://genca.dev/sitemap.xml
+Sitemap: https://genca-dev.vercel.app/sitemap.xml
