@@ -1,13 +1,21 @@
 import { ExternalLink, Lock, X } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
 import { MOTION_DURATION_MS, motionTransitionStyle } from '../utils/motion'
 import { ProjectInteractiveDemo } from './ProjectInteractiveDemo'
 import { ProjectModalPreview } from './ProjectModalPreview'
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+
 export function ProjectModal({ project, onClose, onOpenLightbox }) {
+  const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
   const [closing, setClosing] = useState(false)
   const [demoOpen, setDemoOpen] = useState(false)
+  const dialogRef = useRef(null)
+  const closeButtonRef = useRef(null)
+  const demoOpenerRef = useRef(null)
 
   useEffect(() => {
     if (!project) return
@@ -32,13 +40,43 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
   }, [closing, demoOpen, onClose])
 
   useEffect(() => {
-    if (!project) return
+    if (!project) return undefined
+
+    const focusClose = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus()
+    })
+
     const onKey = (e) => {
-      if (e.key === 'Escape' && !demoOpen) requestClose()
+      if (e.key === 'Escape' && !demoOpen) {
+        e.preventDefault()
+        requestClose()
+        return
+      }
+
+      if (e.key !== 'Tab' || demoOpen) return
+
+      const dialog = dialogRef.current
+      if (!dialog) return
+      const focusable = [...dialog.querySelectorAll(FOCUSABLE_SELECTOR)].filter(
+        (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+      )
+      if (focusable.length === 0) return
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
+
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     return () => {
+      window.cancelAnimationFrame(focusClose)
       document.body.style.overflow = ''
       window.removeEventListener('keydown', onKey)
     }
@@ -54,6 +92,7 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-[100] flex items-end justify-center p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
@@ -64,17 +103,18 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
         className={`absolute inset-0 bg-neutral-900/40 backdrop-blur-sm transition-opacity motion-reduce:transition-none dark:bg-black/60 ${backdropClass}`}
         style={motionTransitionStyle()}
         onClick={requestClose}
-        aria-label="Chiudi modale"
+        aria-label={t.modal.closeModal}
       />
       <div
         className={`glass-card relative max-h-[90vh] w-full max-w-2xl origin-bottom overflow-y-auto rounded-3xl p-6 shadow-2xl transition-all motion-reduce:scale-100 motion-reduce:transition-none sm:origin-center sm:p-8 ${panelClass}`}
         style={motionTransitionStyle(visible ? 50 : 0)}
       >
         <button
+          ref={closeButtonRef}
           type="button"
           onClick={requestClose}
-          className="absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/80 text-neutral-600 hover:bg-white dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-          aria-label="Chiudi"
+          className="focus-ring absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full border border-neutral-200 bg-white/80 text-neutral-600 hover:bg-white dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+          aria-label={t.modal.close}
         >
           <X className="h-4 w-4" />
         </button>
@@ -95,12 +135,12 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
           >
             {project.title}
           </h2>
-          <ProjectModalDetails project={project} />
+          <ProjectModalDetails project={project} t={t} />
         </div>
 
         <section className="mt-8 space-y-3" aria-labelledby="preview-heading">
           <h3 id="preview-heading" className={sectionTitleClass}>
-            Anteprima
+            {t.modal.preview}
           </h3>
           <div className="flex flex-col gap-3">
             {project.screenshots.map((shot) =>
@@ -109,7 +149,10 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
                   key={shot.id}
                   project={project}
                   shot={shot}
-                  onOpenDemo={() => setDemoOpen(true)}
+                  onOpenDemo={(event) => {
+                    demoOpenerRef.current = event.currentTarget
+                    setDemoOpen(true)
+                  }}
                   onOpenLightbox={onOpenLightbox}
                 />
               ) : (
@@ -128,22 +171,21 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
           {project.interactiveDemo ? (
             <p className="text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
               <Lock className="mr-1.5 inline h-4 w-4 -translate-y-px" aria-hidden />
-              Accesso produzione disabilitato nel portfolio. Usa la demo
-              interattiva dall&apos;anteprima sopra.
+              {t.modal.productionDisabled}
             </p>
           ) : project.demoPrivate ? (
             <span className="inline-flex cursor-not-allowed items-center gap-2 rounded-full border border-neutral-200 bg-neutral-100 px-5 py-2.5 text-sm font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400">
               <Lock className="h-4 w-4" />
-              Demo privata
+              {t.modal.privateDemo}
             </span>
           ) : project.siteUrl ? (
             <a
               href={project.siteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
+              className="focus-ring inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
             >
-              Visita sito
+              {t.modal.visitSite}
               <ExternalLink className="h-4 w-4" />
             </a>
           ) : null}
@@ -154,7 +196,12 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
         <ProjectInteractiveDemo
           demo={project.interactiveDemo}
           title={project.title}
-          onClose={() => setDemoOpen(false)}
+          onClose={() => {
+            setDemoOpen(false)
+            window.requestAnimationFrame(() => {
+              demoOpenerRef.current?.focus()
+            })
+          }}
         />
       )}
     </div>
@@ -164,21 +211,64 @@ export function ProjectModal({ project, onClose, onOpenLightbox }) {
 const sectionTitleClass =
   'text-xs font-semibold tracking-wide text-neutral-500 uppercase dark:text-neutral-400'
 
-function ProjectModalDetails({ project }) {
-  if (project.details) {
-    const { overview, features, stack } = project.details
-    return (
-      <div className="mt-6 space-y-8">
-        <section className="space-y-3">
-          <h3 className={sectionTitleClass}>Panoramica del progetto</h3>
+function ProjectModalDetails({ project, t }) {
+  const details = project.details
+  const stack = details?.stack || project.technologies || []
+  const architecture = details?.architecture || details?.overview || project.description
+  const statusNote =
+    details?.statusNote ||
+    (project.status === 'published'
+      ? t.modal.publishedFallback
+      : t.modal.developmentFallback)
+  const devNotes = details?.devNotes || []
+
+  if (!architecture && !stack.length && !statusNote && !devNotes.length) return null
+
+  return (
+    <div className="mt-6 space-y-7">
+      {architecture ? (
+        <section className="space-y-2.5">
+          <h3 className={sectionTitleClass}>{t.modal.architecture}</h3>
           <p className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-            {overview}
+            {architecture}
           </p>
         </section>
-        <section className="space-y-3">
-          <h3 className={sectionTitleClass}>Funzionalità principali</h3>
-          <ul className="space-y-2.5 pl-0">
-            {features.map((item) => (
+      ) : null}
+
+      {stack.length ? (
+        <section className="space-y-2.5">
+          <h3 className={sectionTitleClass}>{t.modal.stack}</h3>
+          <StackBadges stack={stack} />
+        </section>
+      ) : null}
+
+      <section className="space-y-2.5">
+        <h3 className={sectionTitleClass}>{t.modal.status}</h3>
+        <p className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+          {statusNote}
+        </p>
+      </section>
+
+      <section className="space-y-2.5">
+        <h3 className={sectionTitleClass}>{t.modal.development}</h3>
+        {project.siteUrl ? (
+          <a
+            href={project.siteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-ring inline-flex items-center gap-2 text-sm font-medium text-neutral-800 underline-offset-4 hover:underline dark:text-neutral-200"
+          >
+            {t.modal.openSite}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        ) : (
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+            {t.modal.noPublicLink}
+          </p>
+        )}
+        {devNotes.length ? (
+          <ul className="space-y-2 pl-0">
+            {devNotes.map((item) => (
               <li
                 key={item}
                 className="flex gap-3 text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400"
@@ -191,27 +281,8 @@ function ProjectModalDetails({ project }) {
               </li>
             ))}
           </ul>
-        </section>
-        <section className="space-y-3">
-          <h3 className={sectionTitleClass}>Stack tecnologico</h3>
-          <StackBadges stack={stack} />
-        </section>
-      </div>
-    )
-  }
-
-  if (!project.description && !project.technologies?.length) return null
-
-  return (
-    <div className="mt-3 space-y-6">
-      {project.description ? (
-        <p className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400">
-          {project.description}
-        </p>
-      ) : null}
-      {project.technologies?.length ? (
-        <StackBadges stack={project.technologies} />
-      ) : null}
+        ) : null}
+      </section>
     </div>
   )
 }

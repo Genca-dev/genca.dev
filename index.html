@@ -9,6 +9,8 @@
       content="Portfolio di Gabriel Genca: progetti web full-stack, web app e prototipi moderni. Disponibile per collaborazioni e nuovi progetti."
     />
     <link rel="canonical" href="https://genca.dev/" />
+    <meta name="theme-color" content="#f8f9fa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
@@ -18,7 +20,8 @@
       content="Portfolio di Gabriel Genca: progetti web full-stack, web app e prototipi moderni. Disponibile per collaborazioni e nuovi progetti."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://genca.dev" />
+    <meta property="og:url" content="https://genca.dev/" />
+    <meta name="twitter:url" content="https://genca.dev/" />
     <meta property="og:image" content="https://genca.dev/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -51,12 +54,46 @@
             t === 'dark' ? true : t === 'light' ? false : prefersDark
           document.documentElement.classList.toggle('dark', isDark)
           document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+          var themeColor = document.querySelector('meta[name="theme-color"]:not([media])')
+          if (!themeColor) {
+            themeColor = document.createElement('meta')
+            themeColor.setAttribute('name', 'theme-color')
+            document.head.appendChild(themeColor)
+          }
+          themeColor.setAttribute('content', isDark ? '#09090b' : '#f8f9fa')
+          var lang = localStorage.getItem('genca-lang')
+          document.documentElement.lang = lang === 'en' ? 'en' : 'it'
         } catch (e) {}
       })()
     </script>
   </head>
   <body>
     <div id="root"></div>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://genca.dev/#website",
+            "url": "https://genca.dev/",
+            "name": "genca.dev",
+            "description": "Portfolio di Gabriel Genca: progetti web full-stack, web app e prototipi moderni. Disponibile per collaborazioni e nuovi progetti.",
+            "inLanguage": "it",
+            "publisher": { "@id": "https://genca.dev/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://genca.dev/#person",
+            "name": "Gabriel Genca",
+            "url": "https://genca.dev/",
+            "jobTitle": "Full-stack Web Developer & Digital Builder",
+            "email": "mailto:gencadev@gmail.com",
+            "sameAs": ["https://github.com/Genca-dev"]
+          }
+        ]
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

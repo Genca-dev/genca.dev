@@ -20,6 +20,10 @@ export function applyDocumentTheme(theme) {
   const root = document.documentElement
   root.classList.toggle('dark', isDark)
   root.style.colorScheme = isDark ? 'dark' : 'light'
+  const themeColor = document.querySelector('meta[name="theme-color"]:not([media])')
+  if (themeColor) {
+    themeColor.setAttribute('content', isDark ? '#09090b' : '#f8f9fa')
+  }
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme)
   } catch {

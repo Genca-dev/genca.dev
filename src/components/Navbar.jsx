@@ -1,18 +1,25 @@
 import { Menu, Moon, Sun, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
 import { useTheme } from '../context/ThemeContext'
+import { LanguageSwitch } from './LanguageSwitch'
 
 const links = [
-  { href: '#progetti', label: 'Progetti' },
-  { href: '#stack', label: 'Stack' },
-  { href: '#contatti', label: 'Contatti' },
+  { href: '/#progetti', id: '#progetti', key: 'projects' },
+  { href: '/#stack', id: '#stack', key: 'stack' },
+  { href: '/#contatti', id: '#contatti', key: 'contact' },
 ]
+
+const motionClass =
+  'transition-[opacity,transform] duration-300 ease-out motion-reduce:transition-none'
 
 export function Navbar() {
   const { theme, toggleTheme } = useTheme()
+  const { t } = useLanguage()
   const [isScrolled, setIsScrolled] = useState(false)
   const [pastTop, setPastTop] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [activeHref, setActiveHref] = useState('')
 
   useEffect(() => {
     const onScroll = () => {
@@ -21,124 +28,181 @@ export function Navbar() {
       setIsScrolled(dock)
       setPastTop(y > 8)
       if (dock) setMobileOpen(false)
+
+      const visible = links
+        .map((link) => {
+          const section = document.querySelector(link.id)
+          if (!section) return null
+          const rect = section.getBoundingClientRect()
+          const visiblePx = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0)
+          return { id: link.id, visiblePx, top: rect.top }
+        })
+        .filter((item) => item && item.visiblePx > 80 && item.top < window.innerHeight * 0.55)
+        .sort((a, b) => b.visiblePx - a.visiblePx)
+      setActiveHref(visible[0]?.id || '')
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    window.addEventListener('scrollend', onScroll)
+    window.addEventListener('hashchange', onScroll)
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scrollend', onScroll)
+      window.removeEventListener('hashchange', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
   const closeMobile = () => setMobileOpen(false)
-
   const dock = isScrolled
 
   return (
-    <header
-      className={`transition-all duration-300 ease-out ${
-        dock
-          ? 'fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2'
-          : `fixed inset-x-0 top-0 z-50 ${pastTop ? 'shadow-sm shadow-black/5 dark:shadow-black/30' : ''}`
-      }`}
-    >
-      <nav
-        key={dock ? 'dock' : 'top'}
-        className={
+    <>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 ${motionClass} ${
           dock
-            ? 'flex items-center gap-1 rounded-full border border-zinc-200/80 bg-white/80 px-3 py-2 shadow-lg shadow-black/10 backdrop-blur-xl transition-all duration-300 ease-out dark:border-white/15 dark:bg-[#111115]/80 dark:shadow-black/40 sm:gap-2 motion-safe:animate-[navbarDockIn_300ms_ease-out]'
-            : 'glass glass-nav mx-4 mt-4 max-w-5xl rounded-2xl px-4 py-3 transition-all duration-300 ease-out md:mx-auto md:px-6'
-        }
-        aria-label="Principale"
+            ? 'pointer-events-none -translate-y-3 opacity-0'
+            : 'translate-y-0 opacity-100'
+        } ${pastTop && !dock ? 'shadow-sm shadow-black/5 dark:shadow-black/30' : ''}`}
+        aria-hidden={dock}
       >
-        <div
-          className={`flex items-center gap-2 sm:gap-4 ${
-            dock ? 'flex-nowrap' : 'w-full justify-between gap-4'
-          }`}
+        <nav
+          className="glass glass-nav mx-4 mt-4 max-w-5xl rounded-2xl px-4 py-3 md:mx-auto md:px-6"
+          aria-label={t.nav.primary}
         >
-          <a
-            href="#top"
-            className={`shrink-0 font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 ${
-              dock
-                ? 'flex min-h-10 max-w-[4.5rem] items-center truncate px-1 text-sm sm:max-w-none sm:px-2 sm:text-base'
-                : 'text-lg'
-            }`}
-          >
-            genca
-            <span className="text-neutral-500 dark:text-neutral-400">.dev</span>
-          </a>
+          <div className="flex items-center justify-between gap-4">
+            <a
+              href="/"
+              className="focus-ring rounded-md text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+              tabIndex={dock ? -1 : 0}
+            >
+              genca
+              <span className="text-neutral-500 dark:text-neutral-400">.dev</span>
+            </a>
 
-          {dock ? (
-            <div className="flex items-center gap-0.5 sm:gap-1">
-              {links.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="inline-flex min-h-10 items-center rounded-full px-2.5 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-900 sm:px-3 sm:text-sm dark:text-zinc-400 dark:hover:text-zinc-50"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          ) : (
             <div className="hidden items-center gap-8 md:flex">
               {links.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
-                  className="text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+                  tabIndex={dock ? -1 : 0}
+                  aria-current={activeHref === link.id ? 'location' : undefined}
+                  className="focus-ring rounded-md text-sm font-medium text-zinc-600 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
                 >
-                  {link.label}
+                  {t.nav[link.key]}
+                </a>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <LanguageSwitch tabIndex={dock ? -1 : 0} />
+              <ThemeToggle
+                theme={theme}
+                onToggle={toggleTheme}
+                tabIndex={dock ? -1 : 0}
+                t={t}
+              />
+              <button
+                type="button"
+                className="focus-ring flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/60 text-zinc-700 md:hidden dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-200"
+                onClick={() => setMobileOpen((o) => !o)}
+                aria-expanded={mobileOpen}
+                aria-label={t.nav.menu}
+                tabIndex={dock ? -1 : 0}
+              >
+                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </button>
+            </div>
+          </div>
+
+          {mobileOpen && (
+            <div className="mt-4 flex flex-col gap-3 border-t border-zinc-200/80 pt-4 md:hidden dark:border-zinc-700">
+              {links.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={closeMobile}
+                  tabIndex={dock ? -1 : 0}
+                  aria-current={activeHref === link.id ? 'location' : undefined}
+                  className="focus-ring min-h-10 rounded-md text-sm font-medium leading-10 text-zinc-700 dark:text-zinc-300"
+                >
+                  {t.nav[link.key]}
                 </a>
               ))}
             </div>
           )}
+        </nav>
+      </header>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className={`flex h-10 w-10 min-h-10 min-w-10 items-center justify-center border text-zinc-700 transition hover:bg-white dark:text-zinc-200 dark:hover:bg-zinc-800 ${
-                dock
-                  ? 'rounded-full border-zinc-200/80 bg-white/50 dark:border-white/15 dark:bg-white/5'
-                  : 'rounded-xl border-zinc-200/80 bg-white/60 dark:border-zinc-600 dark:bg-zinc-800/60'
-              }`}
-              aria-label={
-                theme === 'dark' ? 'Attiva modalità chiara' : 'Attiva modalità scura'
-              }
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-[18px] w-[18px]" />
-              ) : (
-                <Moon className="h-[18px] w-[18px]" />
-              )}
-            </button>
-            {!dock && (
-              <button
-                type="button"
-                className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200/80 bg-white/60 text-zinc-700 md:hidden dark:border-zinc-600 dark:bg-zinc-800/60 dark:text-zinc-200"
-                onClick={() => setMobileOpen((o) => !o)}
-                aria-expanded={mobileOpen}
-                aria-label="Menu"
-              >
-                {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-              </button>
-            )}
-          </div>
-        </div>
+      <header
+        className={`fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-40 w-max max-w-[calc(100vw-1.5rem)] -translate-x-1/2 ${motionClass} ${
+          dock
+            ? 'pointer-events-auto translate-y-0 opacity-100'
+            : 'pointer-events-none translate-y-3 opacity-0'
+        }`}
+        aria-hidden={!dock}
+      >
+        <nav
+          className="flex items-center gap-0.5 rounded-full border border-zinc-200/90 bg-white/95 px-2 py-1.5 shadow-lg shadow-black/10 backdrop-blur-2xl dark:border-white/20 dark:bg-[#111115]/95 dark:shadow-black/40 sm:gap-1 sm:px-3 sm:py-2"
+          aria-label={t.nav.primary}
+        >
+          <a
+            href="/"
+            tabIndex={dock ? 0 : -1}
+            className="focus-ring flex min-h-10 shrink-0 items-center rounded-full px-2 text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+          >
+            genca
+            <span className="text-neutral-500 dark:text-neutral-400">.dev</span>
+          </a>
 
-        {!dock && mobileOpen && (
-          <div className="mt-4 flex flex-col gap-3 border-t border-zinc-200/80 pt-4 md:hidden dark:border-zinc-700">
+          <div className="flex items-center">
             {links.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                onClick={closeMobile}
-                className="min-h-10 text-sm font-medium leading-10 text-zinc-700 dark:text-zinc-300"
+                tabIndex={dock ? 0 : -1}
+                aria-current={activeHref === link.id ? 'location' : undefined}
+                className="focus-ring inline-flex min-h-10 min-w-10 items-center justify-center rounded-full px-2 text-xs font-medium text-zinc-600 transition-colors hover:text-zinc-900 sm:px-2.5 sm:text-sm dark:text-zinc-400 dark:hover:text-zinc-50"
               >
-                {link.label}
+                {t.nav[link.key]}
               </a>
             ))}
           </div>
-        )}
-      </nav>
-    </header>
+
+          <LanguageSwitch dock tabIndex={dock ? 0 : -1} />
+          <ThemeToggle
+            theme={theme}
+            onToggle={toggleTheme}
+            dock
+            tabIndex={dock ? 0 : -1}
+            t={t}
+          />
+        </nav>
+      </header>
+    </>
+  )
+}
+
+function ThemeToggle({ theme, onToggle, dock = false, tabIndex = 0, t }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      tabIndex={tabIndex}
+      className={`focus-ring flex h-10 w-10 min-h-10 min-w-10 shrink-0 items-center justify-center border text-zinc-700 transition-colors hover:bg-white dark:text-zinc-200 dark:hover:bg-zinc-800 ${
+        dock
+          ? 'rounded-full border-zinc-200/80 bg-white/50 dark:border-white/15 dark:bg-white/5'
+          : 'rounded-xl border-zinc-200/80 bg-white/60 dark:border-zinc-600 dark:bg-zinc-800/60'
+      }`}
+      aria-pressed={theme === 'dark'}
+      aria-label={theme === 'dark' ? t.nav.themeToLight : t.nav.themeToDark}
+    >
+      {theme === 'dark' ? (
+        <Sun className="h-[18px] w-[18px]" />
+      ) : (
+        <Moon className="h-[18px] w-[18px]" />
+      )}
+    </button>
   )
 }

@@ -1,10 +1,13 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
 import { useTheme } from '../context/ThemeContext'
+import { formatMessage } from '../data/content'
 import { MOTION_DURATION_MS, motionTransitionStyle } from '../utils/motion'
 
 export function ProjectInteractiveDemo({ demo, title, onClose }) {
   const { theme } = useTheme()
+  const { t } = useLanguage()
   const iframeRef = useRef(null)
   const [visible, setVisible] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -61,14 +64,14 @@ export function ProjectInteractiveDemo({ demo, title, onClose }) {
       className="fixed inset-0 z-[150] flex items-stretch justify-center p-2 sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
-      aria-label={`Demo interattiva — ${title}`}
+      aria-label={formatMessage(t.demo.dialog, { title })}
     >
       <button
         type="button"
         className={`absolute inset-0 bg-neutral-900/50 backdrop-blur-sm transition-opacity motion-reduce:transition-none dark:bg-black/70 ${backdropClass}`}
         style={motionTransitionStyle()}
         onClick={requestClose}
-        aria-label="Chiudi demo"
+        aria-label={t.demo.close}
       />
       <div
         className={`glass-card relative flex max-h-[96dvh] w-full max-w-6xl min-h-0 flex-col rounded-2xl shadow-2xl transition-all motion-reduce:scale-100 motion-reduce:transition-none sm:max-h-[92dvh] sm:rounded-3xl ${shellClass}`}
@@ -80,14 +83,14 @@ export function ProjectInteractiveDemo({ demo, title, onClose }) {
               {title}
             </p>
             <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">
-              Demo HTML isolata · scorri per esplorare
+              {t.demo.subtitle}
             </p>
           </div>
           <button
             type="button"
             onClick={requestClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white/80 text-neutral-600 hover:bg-white dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
-            aria-label="Chiudi demo"
+            className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-white/80 text-neutral-600 hover:bg-white dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+            aria-label={t.demo.close}
           >
             <X className="h-4 w-4" />
           </button>
@@ -96,7 +99,7 @@ export function ProjectInteractiveDemo({ demo, title, onClose }) {
           <iframe
             key={theme}
             ref={iframeRef}
-            title={`Demo interattiva ${title}`}
+            title={formatMessage(t.demo.iframeTitle, { title })}
             src={iframeSrc}
             className="block h-full min-h-[75dvh] w-full border-0 bg-zinc-100 dark:bg-zinc-950"
             sandbox="allow-scripts"

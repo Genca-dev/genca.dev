@@ -1,8 +1,10 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useLanguage } from '../context/LanguageContext'
 import { MOTION_DURATION_MS, motionTransitionStyle } from '../utils/motion'
 
 export function ImageLightbox({ src, alt, onClose }) {
+  const { t } = useLanguage()
   const [visible, setVisible] = useState(false)
   const [closing, setClosing] = useState(false)
 
@@ -50,13 +52,13 @@ export function ImageLightbox({ src, alt, onClose }) {
       className="fixed inset-0 z-[200] h-svh w-svw overflow-hidden bg-neutral-950"
       role="dialog"
       aria-modal="true"
-      aria-label={alt || 'Anteprima a schermo intero'}
+      aria-label={alt || t.lightbox.fallback}
     >
       <button
         type="button"
         onClick={requestClose}
         className="absolute inset-0 z-[1] cursor-zoom-out border-0 bg-transparent p-0"
-        aria-label="Chiudi anteprima"
+        aria-label={t.lightbox.closePreview}
       >
         <img
           src={src}
@@ -64,6 +66,7 @@ export function ImageLightbox({ src, alt, onClose }) {
           className={`pointer-events-none absolute inset-0 h-full w-full origin-center object-cover object-top transition-all motion-reduce:scale-100 motion-reduce:transition-none ${imageClass}`}
           style={motionTransitionStyle(visible ? 40 : 0)}
           decoding="async"
+          loading="eager"
         />
       </button>
 
@@ -81,7 +84,7 @@ export function ImageLightbox({ src, alt, onClose }) {
             requestClose()
           }}
           className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/55"
-          aria-label="Chiudi"
+          aria-label={t.lightbox.close}
         >
           <X className="h-5 w-5" />
         </button>
